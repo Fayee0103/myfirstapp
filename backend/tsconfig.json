@@ -10,5 +10,7 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
+  // "tests" is intentionally excluded: with rootDir "src", including it
+  // triggers TS6059. Test files are type-checked by ts-jest instead.
   "include": ["src"]
 }
