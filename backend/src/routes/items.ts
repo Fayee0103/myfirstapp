@@ -34,3 +34,22 @@ itemsRouter.post('/items', async (req, res) => {
     res.status(500).json({ error: 'Internal server error' });
   }
 });
+
+itemsRouter.get('/items/inbox', async (req, res) => {
+  const { familyId } = req.query;
+
+  if (!familyId || typeof familyId !== 'string') {
+    return res.status(400).json({ error: 'familyId query param is required' });
+  }
+
+  try {
+    const items = await prisma.item.findMany({
+      where: { familyId, status: 'inbox' },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(items);
+  } catch (err) {
+    console.error('Failed to fetch inbox', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});

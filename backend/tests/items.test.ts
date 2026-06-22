@@ -78,3 +78,39 @@ describe('POST /items', () => {
     expect(res.body.error).toBeDefined();
   });
 });
+
+describe('GET /items/inbox', () => {
+  let familyId: string;
+
+  beforeAll(async () => {
+    const family = await prisma.family.create({ data: { name: 'Inbox Test Family' } });
+    familyId = family.id;
+    await prisma.item.createMany({
+      data: [
+        { familyId, rawInput: 'needs review item', status: 'inbox' },
+        { familyId, rawInput: 'filed item', status: 'filed', title: 'Filed' },
+      ],
+    });
+  });
+
+  afterAll(async () => {
+    await prisma.item.deleteMany({ where: { familyId } });
+    await prisma.family.delete({ where: { id: familyId } });
+  });
+
+  it('returns only items with status inbox for the family', async () => {
+    const app = createApp();
+    const res = await request(app).get(`/items/inbox?familyId=${familyId}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].rawInput).toBe('needs review item');
+  });
+
+  it('returns 400 if familyId query param is missing', async () => {
+    const app = createApp();
+    const res = await request(app).get('/items/inbox');
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBeDefined();
+  });
+});
