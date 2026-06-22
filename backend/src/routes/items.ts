@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../db';
 import { extractItem } from '../services/extraction';
 
@@ -23,7 +24,7 @@ itemsRouter.post('/items', async (req, res) => {
         dueDate: extraction.dueDate ? new Date(extraction.dueDate) : undefined,
         assignedTo: extraction.assignedTo ?? undefined,
         status: extraction.needsReview ? 'inbox' : 'filed',
-        aiMetadata: extraction as object,
+        aiMetadata: extraction as unknown as Prisma.InputJsonValue,
       },
     });
 

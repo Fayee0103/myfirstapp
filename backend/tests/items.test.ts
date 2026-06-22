@@ -61,6 +61,7 @@ describe('POST /items', () => {
     expect(res.body.title).toBe('Buy cleats for Jake');
     expect(res.body.type).toBe('task');
     expect(res.body.status).toBe('filed');
+    expect(res.body.dueDate).toBeDefined();
   });
 
   it('returns 400 with error message if rawInput is missing', async () => {
