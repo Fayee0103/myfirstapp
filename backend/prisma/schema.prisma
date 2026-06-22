@@ -49,4 +49,5 @@ model Item {
   status     String    @default("inbox")
   aiMetadata Json?
   createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 }
