@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import { itemsRouter } from './routes/items';
 
 export function createApp() {
   const app = express();
@@ -8,6 +9,8 @@ export function createApp() {
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+
+  app.use(itemsRouter);
 
   return app;
 }
