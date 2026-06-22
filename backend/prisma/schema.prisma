@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Family {
+  id         String     @id @default(uuid())
+  name       String
+  createdAt  DateTime   @default(now())
+  members    Member[]
+  categories Category[]
+  items      Item[]
+}
+
+model Member {
+  id           String  @id @default(uuid())
+  familyId     String
+  family       Family  @relation(fields: [familyId], references: [id])
+  name         String
+  relationship String?
+  age          Int?
+}
+
+model Category {
+  id       String  @id @default(uuid())
+  familyId String
+  family   Family  @relation(fields: [familyId], references: [id])
+  name     String
+  shared   Boolean @default(false)
+  items    Item[]
+}
+
+model Item {
+  id         String    @id @default(uuid())
+  familyId   String
+  family     Family    @relation(fields: [familyId], references: [id])
+  rawInput   String
+  type       String?
+  title      String?
+  dueDate    DateTime?
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id])
+  assignedTo String?
+  shared     Boolean   @default(false)
+  status     String    @default("inbox")
+  aiMetadata Json?
+  createdAt  DateTime  @default(now())
+}
