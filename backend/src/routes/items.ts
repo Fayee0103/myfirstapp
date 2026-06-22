@@ -12,6 +12,11 @@ itemsRouter.post('/items', async (req, res) => {
     return res.status(400).json({ error: 'familyId and rawInput are required' });
   }
 
+  const familyExists = await prisma.family.findUnique({ where: { id: familyId }, select: { id: true } });
+  if (!familyExists) {
+    return res.status(404).json({ error: 'Family not found' });
+  }
+
   try {
     const extraction = await extractItem(rawInput);
 

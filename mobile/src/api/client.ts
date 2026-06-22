@@ -25,7 +25,7 @@ export async function createItem(familyId: string, rawInput: string): Promise<It
 }
 
 export async function fetchInbox(familyId: string): Promise<Item[]> {
-  const res = await fetch(`${API_URL}/items/inbox?familyId=${familyId}`);
+  const res = await fetch(`${API_URL}/items/inbox?${new URLSearchParams({ familyId }).toString()}`);
 
   if (!res.ok) {
     throw new Error(`Failed to fetch inbox: ${res.status}`);

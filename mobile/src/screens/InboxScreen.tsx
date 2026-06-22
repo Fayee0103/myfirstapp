@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, FlatList, RefreshControl, StyleSheet } from 'react-native';
+import { View, Text, FlatList, RefreshControl, StyleSheet, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { fetchInbox, Item } from '../api/client';
 
@@ -15,6 +15,8 @@ export default function InboxScreen() {
     try {
       const data = await fetchInbox(TEMP_FAMILY_ID);
       setItems(data);
+    } catch (err) {
+      Alert.alert('Error', String(err));
     } finally {
       setRefreshing(false);
     }
