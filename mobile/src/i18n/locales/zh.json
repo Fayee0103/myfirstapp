@@ -1,0 +1,10 @@
+{
+  "capture": {
+    "placeholder": "记录任何事项...",
+    "submit": "添加"
+  },
+  "inbox": {
+    "title": "收件箱",
+    "empty": "暂无需要查看的事项。"
+  }
+}

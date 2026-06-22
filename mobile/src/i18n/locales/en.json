@@ -1,0 +1,10 @@
+{
+  "capture": {
+    "placeholder": "What's on your mind?",
+    "submit": "Add"
+  },
+  "inbox": {
+    "title": "Inbox",
+    "empty": "Nothing to review right now."
+  }
+}
