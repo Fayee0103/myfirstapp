@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { createApp } from '../src/index';
 import { prisma } from '../src/db';
+import * as extraction from '../src/services/extraction';
 
 describe('POST /items', () => {
   let familyId: string;
@@ -16,7 +17,19 @@ describe('POST /items', () => {
     await prisma.$disconnect();
   });
 
-  it('creates an item with raw input and inbox status', async () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('creates an item with raw input and inbox status when extraction is low confidence', async () => {
+    jest.spyOn(extraction, 'extractItem').mockResolvedValue({
+      type: null,
+      title: null,
+      dueDate: null,
+      category: null,
+      assignedTo: null,
+      confidence: 0,
+      needsReview: true,
+    });
+
     const app = createApp();
     const res = await request(app)
       .post('/items')
@@ -26,6 +39,28 @@ describe('POST /items', () => {
     expect(res.body.rawInput).toBe('Jake needs new cleats by Friday');
     expect(res.body.status).toBe('inbox');
     expect(res.body.id).toBeDefined();
+  });
+
+  it('files the item when extraction has high confidence', async () => {
+    jest.spyOn(extraction, 'extractItem').mockResolvedValue({
+      type: 'task',
+      title: 'Buy cleats for Jake',
+      dueDate: '2026-06-12T00:00:00.000Z',
+      category: 'Household',
+      assignedTo: 'Jake',
+      confidence: 0.92,
+      needsReview: false,
+    });
+
+    const app = createApp();
+    const res = await request(app)
+      .post('/items')
+      .send({ familyId, rawInput: 'Jake needs new cleats by Friday' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.title).toBe('Buy cleats for Jake');
+    expect(res.body.type).toBe('task');
+    expect(res.body.status).toBe('filed');
   });
 
   it('returns 400 with error message if rawInput is missing', async () => {

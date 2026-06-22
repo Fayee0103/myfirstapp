@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../db';
+import { extractItem } from '../services/extraction';
 
 export const itemsRouter = Router();
 
@@ -11,13 +12,21 @@ itemsRouter.post('/items', async (req, res) => {
   }
 
   try {
+    const extraction = await extractItem(rawInput);
+
     const item = await prisma.item.create({
       data: {
         familyId,
         rawInput,
-        status: 'inbox',
+        type: extraction.type ?? undefined,
+        title: extraction.title ?? undefined,
+        dueDate: extraction.dueDate ? new Date(extraction.dueDate) : undefined,
+        assignedTo: extraction.assignedTo ?? undefined,
+        status: extraction.needsReview ? 'inbox' : 'filed',
+        aiMetadata: extraction as object,
       },
     });
+
     res.status(201).json(item);
   } catch (err) {
     console.error('Failed to create item', err);
