@@ -1,21 +1,21 @@
 import './src/i18n';
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { SafeAreaView, View, Button } from 'react-native';
+import CaptureScreen from './src/screens/CaptureScreen';
+import InboxScreen from './src/screens/InboxScreen';
 
 export default function App() {
+  const [tab, setTab] = useState<'capture' | 'inbox'>('capture');
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaView style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
+        {tab === 'capture' ? <CaptureScreen /> : <InboxScreen />}
+      </View>
+      <View style={{ flexDirection: 'row' }}>
+        <Button title="Capture" onPress={() => setTab('capture')} />
+        <Button title="Inbox" onPress={() => setTab('inbox')} />
+      </View>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
