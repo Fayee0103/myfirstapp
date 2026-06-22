@@ -10,13 +10,17 @@ itemsRouter.post('/items', async (req, res) => {
     return res.status(400).json({ error: 'familyId and rawInput are required' });
   }
 
-  const item = await prisma.item.create({
-    data: {
-      familyId,
-      rawInput,
-      status: 'inbox',
-    },
-  });
-
-  res.status(201).json(item);
+  try {
+    const item = await prisma.item.create({
+      data: {
+        familyId,
+        rawInput,
+        status: 'inbox',
+      },
+    });
+    res.status(201).json(item);
+  } catch (err) {
+    console.error('Failed to create item', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });

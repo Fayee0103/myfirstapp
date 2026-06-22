@@ -28,9 +28,17 @@ describe('POST /items', () => {
     expect(res.body.id).toBeDefined();
   });
 
-  it('returns 400 if rawInput is missing', async () => {
+  it('returns 400 with error message if rawInput is missing', async () => {
     const app = createApp();
     const res = await request(app).post('/items').send({ familyId });
     expect(res.status).toBe(400);
+    expect(res.body.error).toBeDefined();
+  });
+
+  it('returns 400 with error message if familyId is missing', async () => {
+    const app = createApp();
+    const res = await request(app).post('/items').send({ rawInput: 'buy milk' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBeDefined();
   });
 });
