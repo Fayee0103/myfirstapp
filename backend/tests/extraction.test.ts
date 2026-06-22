@@ -38,6 +38,7 @@ describe('extractItem', () => {
     expect(result.category).toBe('Household');
     expect(result.assignedTo).toBe('Jake');
     expect(result.confidence).toBeCloseTo(0.92);
+    expect(result.needsReview).toBe(false);
   });
 
   it('returns low confidence and needsReview=true when AI output is not valid JSON', async () => {
